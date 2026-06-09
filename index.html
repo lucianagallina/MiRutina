@@ -1,0 +1,325 @@
+<style>
+    :root {
+        --bg-color: #f0f4f8; /* Fondo gris/azul muy clarito */
+        --card-bg: #ffffff;  
+        --color-luchi: #f2a6b8; /* Rosa Pastel */
+        --color-juan: #90caf9;  /* Celeste Pastel */
+        --color-dia: #b2f2bb;   /* Verde Pastel */
+        --color-extra: #e1bee7; /* Lila Pastel */
+        --text: #4a3b3d;     
+        --text-muted: #8c7a7c;
+        --border: #d1d9e6;   
+    }
+    
+    body {
+        font-family: 'Segoe UI', Roboto, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text);
+        margin: 0; padding: 20px;
+        display: flex; justify-content: center;
+    }
+
+    .container { max-width: 650px; width: 100%; }
+    h1 { text-align: center; color: var(--text); margin-bottom: 20px; font-weight: 700; font-size: 32px; }
+
+    /* SECCIÓN DE PERFILES CON COLORES */
+    .seccion-perfiles {
+        background: var(--card-bg); padding: 15px; border-radius: 15px;
+        margin-bottom: 20px; border: 2px solid #fff;
+        display: flex; flex-direction: column; gap: 10px;
+        box-shadow: 10px 10px 20px #d1d9e6, -10px -10px 20px #ffffff;
+    }
+    .perfiles-lista { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    
+    .badge-perfil {
+        display: inline-flex; align-items: center; background: #fff; 
+        border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
+        padding: 2px 2px 2px 12px; transition: all 0.3s;
+    }
+    .badge-perfil.activo { background: var(--color-extra); border-color: var(--color-extra); transform: scale(1.05); }
+    .btn-perfil-texto { background: none; border: none; color: var(--text); cursor: pointer; font-weight: 500; font-size: 14px; padding: 6px 4px 6px 0; font-family: inherit; }
+    .badge-perfil.activo .btn-perfil-texto { color: #512da8; font-weight: bold; }
+    .btn-borrar-perfil { background: none; border: none; color: #ff8a80; cursor: pointer; font-weight: bold; font-size: 14px; padding: 6px 10px; border-radius: 50%; }
+
+    .nuevo-perfil-form { display: flex; gap: 8px; margin-top: 5px; }
+    .nuevo-perfil-form input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: #fdfdfd; }
+    .nuevo-perfil-form button { background: var(--color-luchi); color: white; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+
+    /* PESTAÑAS DE DÍAS - VERDE PASTEL */
+    .seccion-dias { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 5px; }
+    .btn-dia { background: #fff; color: var(--text-muted); border: 1px solid var(--border); padding: 10px 18px; border-radius: 12px; cursor: pointer; font-weight: bold; white-space: nowrap; transition: 0.2s; }
+    .btn-dia.activo { background: var(--color-dia); color: #2e7d32; border-color: #2e7d32; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+
+    /* FORMULARIO - CELESTE PASTEL */
+    .form-ejercicio {
+        background: #e3f2fd; padding: 20px; border-radius: 15px;
+        margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px; border: 1px solid #bbdefb;
+    }
+    .form-ejercicio input, .form-ejercicio select, .form-ejercicio textarea { padding: 12px; border: 1px solid #90caf9; border-radius: 8px; background: #fff; outline: none; font-family: inherit; }
+    .form-ejercicio button { background-color: var(--color-juan); color: #0d47a1; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; }
+
+    /* TARJETAS - COMBINACIÓN DE COLORES */
+    .card-ejercicio { background: var(--card-bg); border-radius: 15px; border: 1px solid var(--border); padding: 20px; margin-bottom: 15px; position: relative; }
+    .card-combinado { border: 3px dashed var(--color-juan); }
+    
+    .aclaracion-texto { font-size: 14px; color: #5d4037; background: #fff9c4; padding: 10px; border-radius: 8px; border-left: 5px solid #fbc02d; margin: 10px 0; }
+
+    .sub-ejercicio-bloque { background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 15px; border-left: 6px solid var(--color-juan); }
+    .sub-ejercicio-bloque.simple-bloque { border-left-color: var(--color-luchi); }
+    
+    .header-ejercicio { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .header-ejercicio h3 { margin: 0; font-size: 22px; color: var(--text); text-transform: capitalize; }
+    
+    .inputs-series { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr; gap: 10px; margin-bottom: 10px; color: var(--text-muted); font-size: 14px; text-align: center; font-weight: bold; }
+    .fila-serie { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr; gap: 10px; align-items: center; }
+    .fila-serie input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; text-align: center; font-size: 16px; }
+    
+    .btn-eliminar { background: #ff8a80; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .btn-limpiar { background: #eceff1; color: #546e7a; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+    .aviso-vacio { text-align: center; color: var(--text-muted); padding: 40px; background: #fff; border-radius: 15px; border: 2px dashed var(--border); }
+    .cargando { text-align: center; color: var(--text-muted); padding: 50px; font-weight: bold; font-size: 20px; }
+</style>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<script>
+    // Tus credenciales reales ya configuradas acá adentro
+    const firebaseConfig = {
+        apiKey: "AIzaSyDXqxvG_uovk8r1cdhdEkrkBNTeRGKqs6E",
+        authDomain: "mi-rutina-76055.firebaseapp.com",
+        databaseURL: "https://mi-rutina-76055-default-rtdb.firebaseio.com",
+        projectId: "mi-rutina-76055",
+        storageBucket: "mi-rutina-76055.firebasestorage.app",
+        messagingSenderId: "147017645270",
+        appId: "1:147017645270:web:85486ea95bb4f270f65d77"
+    };
+    
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+</script>
+
+<div class="container">
+    <h1>🌈 Mi rutina</h1>
+    
+    <div id="pantallaCarga" class="cargando">☁️ Conectando con la nube...</div>
+    
+    <div id="contenidoApp" style="display: none;">
+        <div class="seccion-perfiles">
+            <span style="font-size: 14px; color: var(--text-muted); font-weight: bold;">Entrenando ahora:</span>
+            <div id="perfilesLista" class="perfiles-lista"></div>
+            
+            <div class="nuevo-perfil-form">
+                <input type="text" id="nombreNuevoPerfil" placeholder="Nuevo perfil (Ej: Luchi)">
+                <button onclick="crearPerfil()">+ Crear</button>
+            </div>
+        </div>
+
+        <div id="contenedorDias" class="seccion-dias"></div>
+        
+        <div id="formularioEjercicios" class="form-ejercicio">
+            <select id="tipoEj" onchange="alternarCamposFormulario()">
+                <option value="simple">Ejercicio Simple</option>
+                <option value="combinado">Combinado (Superserie)</option>
+            </select>
+            <input type="text" id="nombreEj1" placeholder="Nombre del Ejercicio">
+            <div id="camposEj2" style="display: none; flex-direction: column; gap: 10px;">
+                <input type="text" id="nombreEj2" placeholder="Segundo Ejercicio">
+            </div>
+            <textarea id="aclaracionEj" placeholder="Aclaraciones o descripción..." rows="2"></textarea>
+            <button onclick="crearEjercicio()">+ Agregar a la rutina</button>
+        </div>
+
+        <div id="listaEjercicios" class="lista-ejercicios"></div>
+    </div>
+</div>
+
+<script>
+    let datosApp = { perfiles: [], perfilActivo: "", diaActivo: "Día 1", rutinas: {} };
+    const listaDiasDisponibles = ["Día 1", "Día 2", "Día 3", "Día 4"];
+
+    // Sincronización en tiempo real
+    db.ref('gymCloudData').on('value', (snapshot) => {
+        const nube = snapshot.val();
+        if (nube) {
+            datosApp.perfiles = nube.perfiles || [];
+            datosApp.rutinas = nube.rutinas || {};
+            if (datosApp.perfiles.length > 0 && !datosApp.perfilActivo) {
+                datosApp.perfilActivo = datosApp.perfiles[0];
+            }
+        }
+        document.getElementById('pantallaCarga').style.display = 'none';
+        document.getElementById('contenidoApp').style.display = 'block';
+        renderTodo();
+    });
+
+    function guardar() {
+        db.ref('gymCloudData').set({ perfiles: datosApp.perfiles, rutinas: datosApp.rutinas });
+    }
+
+    function renderTodo() {
+        renderPerfiles();
+        renderDias();
+        renderRutina();
+    }
+
+    function renderPerfiles() {
+        const lista = document.getElementById('perfilesLista');
+        lista.innerHTML = '';
+        datosApp.perfiles.forEach(p => {
+            const esActivo = datosApp.perfilActivo === p;
+            let div = document.createElement('div');
+            div.className = `badge-perfil ${esActivo ? 'activo' : ''}`;
+            div.innerHTML = `<button class="btn-perfil-texto" onclick="cambiarPerfil('${p}')">${p}</button>
+                             <button class="btn-borrar-perfil" onclick="borrarPerfil('${p}')">✕</button>`;
+            lista.appendChild(div);
+        });
+    }
+
+    function crearPerfil() {
+        const nombre = document.getElementById('nombreNuevoPerfil').value.trim();
+        if(!nombre || datosApp.perfiles.includes(nombre)) return;
+        datosApp.perfiles.push(nombre);
+        datosApp.rutinas[nombre] = { "Día 1":[], "Día 2":[], "Día 3":[], "Día 4":[] };
+        datosApp.perfilActivo = nombre;
+        datosApp.diaActivo = "Día 1";
+        document.getElementById('nombreNuevoPerfil').value = '';
+        guardar();
+    }
+
+    function cambiarPerfil(p) { 
+        datosApp.perfilActivo = p; 
+        datosApp.diaActivo = "Día 1"; // Reinicia al Día 1 al cambiar de usuario
+        renderTodo(); 
+    }
+
+    function borrarPerfil(p) {
+        if(confirm(`¿Borrar a ${p}?`)) {
+            datosApp.perfiles = datosApp.perfiles.filter(item => item !== p);
+            delete datosApp.rutinas[p];
+            if(datosApp.perfilActivo === p) datosApp.perfilActivo = datosApp.perfiles[0] || "";
+            guardar();
+        }
+    }
+
+    function renderDias() {
+        const cont = document.getElementById('contenedorDias');
+        cont.innerHTML = '';
+        if(!datosApp.perfilActivo) return;
+        
+        listaDiasDisponibles.forEach(d => {
+            let btn = document.createElement('button');
+            btn.className = `btn-dia ${datosApp.diaActivo === d ? 'activo' : ''}`;
+            btn.innerText = d;
+            btn.onclick = () => { datosApp.diaActivo = d; renderTodo(); };
+            cont.appendChild(btn);
+        });
+    }
+
+    function renderRutina() {
+        const cont = document.getElementById('listaEjercicios');
+        cont.innerHTML = '';
+        if(!datosApp.perfilActivo || !datosApp.rutinas[datosApp.perfilActivo]) return;
+        
+        const rutina = datosApp.rutinas[datosApp.perfilActivo][datosApp.diaActivo] || [];
+        
+        if(rutina.length === 0) {
+            cont.innerHTML = `<div class="aviso-vacio">El <b>${datosApp.diaActivo}</b> de <b>${datosApp.perfilActivo}</b> está vacío. ¡Agregá tu primer ejercicio abajo!</div>`;
+            return;
+        }
+
+        rutina.forEach((ej, i) => {
+            let card = document.createElement('div');
+            let aclaracion = ej.aclaracion ? `<div class="aclaracion-texto">${ej.aclaracion}</div>` : '';
+            
+            if(ej.tipo === 'simple') {
+                card.className = 'card-ejercicio';
+                card.innerHTML = `
+                    <div class="header-ejercicio"><h3>${ej.nombre}</h3>
+                    <div><button class="btn-limpiar" onclick="limpiar(${i})">Vaciar</button>
+                    <button class="btn-eliminar" onclick="borrarEj(${i})">Borrar</button></div></div>
+                    ${aclaracion}
+                    <div class="sub-ejercicio-bloque simple-bloque">
+                        <div class="inputs-series"><span>Series</span><span>Reps</span><span>Peso</span></div>
+                        <div class="fila-serie">
+                            <input type="number" value="${ej.numSeries}" onchange="update(${i}, 'numSeries', this.value)">
+                            <input type="text" value="${ej.reps || ''}" onchange="update(${i}, 'reps', this.value)">
+                            <input type="text" value="${ej.peso || ''}" onchange="update(${i}, 'peso', this.value)">
+                        </div>
+                    </div>`;
+            } else {
+                card.className = 'card-ejercicio card-combinado';
+                card.innerHTML = `
+                    <div class="header-ejercicio"><span class="tag-combinado">⚡ Superserie</span>
+                    <div><button class="btn-limpiar" onclick="limpiar(${i})">Vaciar</button>
+                    <button class="btn-eliminar" onclick="borrarEj(${i})">Borrar</button></div></div>
+                    ${aclaracion}
+                    <div class="sub-ejercicio-bloque">
+                        <h4 style="margin:0 0 5px 0">A. ${ej.nombre1}</h4>
+                        <div class="inputs-series"><span>Series</span><span>Reps</span><span>Peso</span></div>
+                        <div class="fila-serie">
+                            <input type="number" value="${ej.numSeries}" onchange="update(${i}, 'numSeries', this.value)">
+                            <input type="text" value="${ej.reps1 || ''}" onchange="update(${i}, 'reps1', this.value)">
+                            <input type="text" value="${ej.peso1 || ''}" onchange="update(${i}, 'peso1', this.value)">
+                        </div>
+                    </div>
+                    <div class="sub-ejercicio-bloque" style="border-left-color: var(--color-luchi)">
+                        <h4 style="margin:0 0 5px 0">B. ${ej.nombre2}</h4>
+                        <div class="inputs-series"><span>Series</span><span>Reps</span><span>Peso</span></div>
+                        <div class="fila-serie">
+                            <span style="text-align:center">=</span>
+                            <input type="text" value="${ej.reps2 || ''}" onchange="update(${i}, 'reps2', this.value)">
+                            <input type="text" value="${ej.peso2 || ''}" onchange="update(${i}, 'peso2', this.value)">
+                        </div>
+                    </div>`;
+            }
+            cont.appendChild(card);
+        });
+    }
+
+    function crearEjercicio() {
+        const t = document.getElementById('tipoEj').value;
+        const n1 = document.getElementById('nombreEj1').value.trim();
+        const ac = document.getElementById('aclaracionEj').value.trim();
+        if(!n1) return alert("Falta el nombre del ejercicio");
+
+        if (!datosApp.rutinas[datosApp.perfilActivo]) {
+            datosApp.rutinas[datosApp.perfilActivo] = { "Día 1":[], "Día 2":[], "Día 3":[], "Día 4":[] };
+        }
+        if (!datosApp.rutinas[datosApp.perfilActivo][datosApp.diaActivo]) {
+            datosApp.rutinas[datosApp.perfilActivo][datosApp.diaActivo] = [];
+        }
+
+        const ej = { tipo: t, aclaracion: ac, numSeries: 4 };
+        if(t === 'simple') { 
+            ej.nombre = n1; 
+            ej.reps = '';
+            ej.peso = '';
+        } else { 
+            ej.nombre1 = n1; 
+            ej.nombre2 = document.getElementById('nombreEj2').value.trim();
+            if(!ej.nombre2) return alert("Falta el segundo ejercicio de la superserie");
+            ej.reps1 = ''; ej.peso1 = '';
+            ej.reps2 = ''; ej.peso2 = '';
+        }
+
+        datosApp.rutinas[datosApp.perfilActivo][datosApp.diaActivo].push(ej);
+        
+        document.getElementById('nombreEj1').value = '';
+        document.getElementById('nombreEj2').value = '';
+        document.getElementById('aclaracionEj').value = '';
+        guardar();
+    }
+
+    function update(i, campo, val) { datosApp.rutinas[datosApp.perfilActivo][datosApp.diaActivo][i][campo] = val; guardar(); }
+    function borrarEj(i) { if(confirm("¿Borrar este ejercicio?")) { datosApp.rutinas[datosApp.perfilActivo][datosApp.diaActivo].splice(i,1); guardar(); } }
+    function limpiar(i) { 
+        let ej = datosApp.rutinas[datosApp.perfilActivo][datosApp.diaActivo][i];
+        if(ej.tipo==='simple'){ ej.reps=''; ej.peso=''; } else { ej.reps1=''; ej.reps2=''; ej.peso1=''; ej.peso2=''; }
+        guardar();
+    }
+    function alternarCamposFormulario() {
+        const t = document.getElementById('tipoEj').value;
+        document.getElementById('camposEj2').style.display = (t === 'combinado') ? 'flex' : 'none';
+    }
+</script>
