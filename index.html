@@ -96,10 +96,9 @@
         <div class="seccion-importar" id="seccionImportador" style="display: none;">
             <h4 style="margin: 0 0 10px 0; color: var(--text);">📥 Importar Google Sheets</h4>
             <div style="display: flex; gap: 8px;">
-                <input type="text" id="linkCsv" placeholder="Pegá el link .csv publicado de tu Excel" style="flex:1; padding: 10px; border-radius: 8px; border: 1px solid var(--border);">
+                <input type="text" id="linkCsv" placeholder="Pegá acá el link (terminado en output=tsv)" style="flex:1; padding: 10px; border-radius: 8px; border: 1px solid var(--border);">
                 <button onclick="importarDesdeExcel()" style="background: var(--color-dia); color: #2e7d32; border: none; padding: 8px 15px; border-radius: 8px; font-weight: bold; cursor: pointer;">Cargar</button>
             </div>
-            <p style="font-size: 12px; color: var(--text-muted); margin: 5px 0 0 0;">Cargará los días y ejercicios en el atleta actual.</p>
         </div>
 
         <div class="seccion-dias-container" id="contenedorDiasPrincipal" style="display: none;">
@@ -155,36 +154,42 @@
     async function importarDesdeExcel() {
         if(!datosApp.perfilActivo) return alert("Seleccioná un atleta primero.");
         const url = document.getElementById('linkCsv').value.trim();
-        if(!url) return alert("Pegá el link del CSV.");
+        if(!url) return alert("Pegá el link del documento.");
 
         document.getElementById('pantallaCarga').style.display = 'block';
         document.getElementById('contenidoApp').style.display = 'none';
 
         try {
             const response = await fetch(url);
+            if (!response.ok) throw new Error("Error de red");
             const text = await response.text();
+            
             const lineas = text.split(/\r?\n/);
             
-            // TU EXCEL: Como dijiste que tiene 3 filas extra antes de los encabezados, 
-            // el código empieza a leer desde la fila 4 (índice 3 en programación). 
-            // Si ves que se saltea la primera o sobra texto, podés cambiar este "3" a "4" o "2".
-            let inicioDatos = 3; 
+            // Detecta automáticamente si el archivo está separado por tabulaciones (TSV) o comas (CSV)
+            const esTsv = url.includes("output=tsv") || text.includes("\t");
+            let agregados = 0;
             
-            for(let i = inicioDatos; i < lineas.length; i++) {
+            // Recorre todas las filas empezando desde arriba
+            for(let i = 0; i < lineas.length; i++) {
                 if(!lineas[i].trim()) continue;
-                const col = lineas[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').trim());
                 
-                // ORDEN DE COLUMNAS A MODIFICAR
-                // Acá le decimos a la app qué columna de tu Excel es qué cosa. 
-                // Columna A = 0, Columna B = 1, Columna C = 2, etc.
+                let col;
+                if (esTsv) {
+                    col = lineas[i].split('\t').map(c => c.trim());
+                } else {
+                    col = lineas[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').trim());
+                }
+
                 const dia = col[0];
                 const ejA = col[1];
                 const ejB = col[2];
                 const series = col[3];
-                const objetivo = col[4]; // Acá puede decir "45 seg"
+                const objetivo = col[4];
                 const aclaracion = col[5];
 
-                if(!dia || !ejA) continue;
+                // Filtro inteligente: Saltea las filas que no tienen día ni ejercicio, y saltea los encabezados (si dicen "Día" y "Ejercicio")
+                if(!dia || !ejA || (dia.toLowerCase().includes('día') && ejA.toLowerCase().includes('ejercicio')) || dia.toLowerCase() === 'dia') continue;
 
                 if(!datosApp.rutinas[datosApp.perfilActivo][dia]) {
                     datosApp.rutinas[datosApp.perfilActivo][dia] = [];
@@ -207,14 +212,19 @@
                 }
 
                 datosApp.rutinas[datosApp.perfilActivo][dia].push(ej);
+                agregados++;
             }
             
-            guardar();
-            document.getElementById('linkCsv').value = '';
-            alert("¡Rutina de Excel importada a la nube!");
+            if (agregados === 0) {
+                alert("Se leyó el enlace, pero no se encontraron ejercicios. Revisá el orden de las columnas en tu Excel.");
+            } else {
+                guardar();
+                document.getElementById('linkCsv').value = '';
+                alert(`¡Éxito! Se cargaron ${agregados} ejercicios nuevos a la nube.`);
+            }
 
         } catch (error) {
-            alert("Error al leer el enlace. Asegurate de que es un archivo publicado como .CSV en Google.");
+            alert("Error al leer el archivo. Asegurate de que es el link correcto publicado en la web.");
         }
         
         document.getElementById('pantallaCarga').style.display = 'none';
@@ -317,94 +327,4 @@
     function renderRutina() {
         const cont = document.getElementById('listaEjercicios');
         cont.innerHTML = '';
-        if(!datosApp.perfilActivo || !datosApp.diaActivo || !datosApp.rutinas[datosApp.perfilActivo]) return;
-        
-        const rutina = datosApp.rutinas[datosApp.perfilActivo][datosApp.diaActivo] || [];
-        
-        if(rutina.length === 0) {
-            cont.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 40px; background: #fff; border-radius: 15px; border: 2px dashed var(--border);">No hay ejercicios en <b>${datosApp.diaActivo}</b>. Agregalos a mano o importalos desde tu Excel.</div>`;
-            return;
-        }
-
-        rutina.forEach((ej, i) => {
-            let card = document.createElement('div');
-            let aclaracion = ej.aclaracion ? `<div class="aclaracion-texto">💡 ${ej.aclaracion}</div>` : '';
-            
-            if(ej.tipo === 'simple') {
-                card.className = 'card-ejercicio';
-                card.innerHTML = `
-                    <div class="header-ejercicio"><h3>${ej.nombre}</h3>
-                    <div><button class="btn-limpiar" onclick="limpiar(${i})">Vaciar</button>
-                    <button class="btn-eliminar" onclick="borrarEj(${i})">Borrar</button></div></div>
-                    ${aclaracion}
-                    <div class="sub-ejercicio-bloque simple-bloque">
-                        <div class="inputs-series"><span>Series</span><span>Objetivo</span><span>Peso</span></div>
-                        <div class="fila-serie">
-                            <input type="number" value="${ej.numSeries}" onchange="update(${i}, 'numSeries', this.value)">
-                            <input type="text" placeholder="Ej: 45 seg, 12 reps..." value="${ej.objetivo || ''}" onchange="update(${i}, 'objetivo', this.value)">
-                            <input type="text" placeholder="Ej: 40" value="${ej.peso || ''}" onchange="update(${i}, 'peso', this.value)">
-                        </div>
-                    </div>`;
-            } else {
-                card.className = 'card-ejercicio card-combinado';
-                card.innerHTML = `
-                    <div class="header-ejercicio"><span style="color:#0d47a1; font-weight:bold;">⚡ Superserie</span>
-                    <div><button class="btn-limpiar" onclick="limpiar(${i})">Vaciar</button>
-                    <button class="btn-eliminar" onclick="borrarEj(${i})">Borrar</button></div></div>
-                    ${aclaracion}
-                    <div class="sub-ejercicio-bloque">
-                        <h4 style="margin:0 0 5px 0">A. ${ej.nombre1}</h4>
-                        <div class="inputs-series"><span>Series</span><span>Objetivo</span><span>Peso</span></div>
-                        <div class="fila-serie">
-                            <input type="number" value="${ej.numSeries}" onchange="update(${i}, 'numSeries', this.value)">
-                            <input type="text" placeholder="Ej: 12 reps" value="${ej.objetivo1 || ''}" onchange="update(${i}, 'objetivo1', this.value)">
-                            <input type="text" placeholder="Ej: 20" value="${ej.peso1 || ''}" onchange="update(${i}, 'peso1', this.value)">
-                        </div>
-                    </div>
-                    <div class="sub-ejercicio-bloque" style="border-left-color: var(--color-luchi)">
-                        <h4 style="margin:0 0 5px 0">B. ${ej.nombre2}</h4>
-                        <div class="inputs-series"><span>Series</span><span>Objetivo</span><span>Peso</span></div>
-                        <div class="fila-serie">
-                            <span style="text-align:center">=</span>
-                            <input type="text" placeholder="Ej: Al fallo" value="${ej.objetivo2 || ''}" onchange="update(${i}, 'objetivo2', this.value)">
-                            <input type="text" placeholder="Ej: 15" value="${ej.peso2 || ''}" onchange="update(${i}, 'peso2', this.value)">
-                        </div>
-                    </div>`;
-            }
-            cont.appendChild(card);
-        });
-    }
-
-    function crearEjercicio() {
-        const t = document.getElementById('tipoEj').value;
-        const n1 = document.getElementById('nombreEj1').value.trim();
-        const ac = document.getElementById('aclaracionEj').value.trim();
-        if(!n1) return alert("Falta el nombre del ejercicio");
-
-        const ej = { tipo: t, aclaracion: ac, numSeries: 4 };
-        if(t === 'simple') { 
-            ej.nombre = n1; ej.objetivo = ''; ej.peso = '';
-        } else { 
-            ej.nombre1 = n1; ej.nombre2 = document.getElementById('nombreEj2').value.trim();
-            ej.objetivo1 = ''; ej.peso1 = ''; ej.objetivo2 = ''; ej.peso2 = '';
-        }
-
-        datosApp.rutinas[datosApp.perfilActivo][datosApp.diaActivo].push(ej);
-        document.getElementById('nombreEj1').value = '';
-        document.getElementById('nombreEj2').value = '';
-        document.getElementById('aclaracionEj').value = '';
-        guardar();
-    }
-
-    function update(i, campo, val) { datosApp.rutinas[datosApp.perfilActivo][datosApp.diaActivo][i][campo] = val; guardar(); }
-    function borrarEj(i) { if(confirm("¿Borrar este ejercicio?")) { datosApp.rutinas[datosApp.perfilActivo][datosApp.diaActivo].splice(i,1); guardar(); } }
-    function limpiar(i) { 
-        let ej = datosApp.rutinas[datosApp.perfilActivo][datosApp.diaActivo][i];
-        if(ej.tipo==='simple'){ ej.peso=''; } else { ej.peso1=''; ej.peso2=''; }
-        guardar();
-    }
-    function alternarCamposFormulario() {
-        const t = document.getElementById('tipoEj').value;
-        document.getElementById('camposEj2').style.display = (t === 'combinado') ? 'flex' : 'none';
-    }
-</script>
+        if
